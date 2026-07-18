@@ -13,9 +13,9 @@ test("manifest describes an installable standalone Chinese application", async (
 
 test("service worker versions caches and provides an offline navigation fallback", async () => {
   const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
-  assert.match(worker, /toeic-word-journey-v1/);
+  assert.match(worker, /toeic-word-journey-v2/);
   assert.match(worker, /request\.mode === "navigate"/);
-  assert.match(worker, /caches\.match\("\/"\)/);
+  assert.match(worker, /caches\.match\(APP_ROOT\)/);
+  assert.match(worker, /self\.registration\.scope/);
   assert.match(worker, /keys\.filter/);
 });
-

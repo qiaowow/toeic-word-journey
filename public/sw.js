@@ -1,15 +1,19 @@
-const CACHE_NAME = "toeic-word-journey-v1";
-const CORE = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
+const CACHE_NAME = "toeic-word-journey-v2";
+const APP_ROOT = new URL("./", self.registration.scope).href;
+const CORE = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
+  .map((path) => new URL(path, APP_ROOT).href);
 
 async function cacheAppShell() {
   const cache = await caches.open(CACHE_NAME);
-  const response = await fetch("/", { cache: "reload" });
+  const response = await fetch(APP_ROOT, { cache: "reload" });
   if (!response.ok) throw new Error("Unable to cache app shell");
   const html = await response.clone().text();
-  await cache.put("/", response);
+  await cache.put(APP_ROOT, response);
   const assets = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)]
     .map((match) => match[1])
-    .filter((url) => url.startsWith("/") && !url.startsWith("//"));
+    .map((url) => new URL(url, APP_ROOT))
+    .filter((url) => url.origin === self.location.origin)
+    .map((url) => url.href);
   await Promise.allSettled([...new Set([...CORE.slice(1), ...assets])].map((url) => cache.add(url)));
 }
 
@@ -36,10 +40,10 @@ self.addEventListener("fetch", (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put("/", copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put(APP_ROOT, copy));
           return response;
         })
-        .catch(() => caches.match("/")),
+        .catch(() => caches.match(APP_ROOT)),
     );
     return;
   }
@@ -54,4 +58,3 @@ self.addEventListener("fetch", (event) => {
     })),
   );
 });
-

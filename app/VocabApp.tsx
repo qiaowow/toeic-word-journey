@@ -104,7 +104,9 @@ export default function VocabApp() {
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("/sw.js").then((registration) => {
+    const baseUrl = new URL("./", document.baseURI);
+    const serviceWorkerUrl = new URL("sw.js", baseUrl);
+    navigator.serviceWorker.register(serviceWorkerUrl.pathname, { scope: baseUrl.pathname }).then((registration) => {
       if (registration.waiting) setUpdateReady(true);
       registration.addEventListener("updatefound", () => {
         registration.installing?.addEventListener("statechange", () => {
