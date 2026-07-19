@@ -492,7 +492,7 @@ export default function VocabApp() {
   );
 
   return (
-    <main className={`app-shell tab-${activeTab}`}>
+    <main className={`app-shell tab-${activeTab}${activeTab === "study" && currentWord && !sessionDone ? " is-study-session" : ""}`}>
       <div className="ambient-shape shape-one" aria-hidden="true" />
       <div className="ambient-shape shape-two" aria-hidden="true" />
       <div className="content-shell">
